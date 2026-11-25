@@ -1,0 +1,8 @@
+Hai realizzato il sito didattico **Segnale**, un festival di design immaginario a Torino. Ecco il riepilogo delle modifiche:
+
+- Hai completato `dati/eventi.json` con sei eventi e `dati/sedi.json` con tre sedi. Ogni evento collega la propria sede tramite `sede_id`.
+- Hai aggiunto in `schema.md` uno schema Mermaid con le entità `SEDE` ed `EVENTO`, i loro campi, le chiavi e la relazione.
+- Hai aggiornato `programma.html`: ora carica i due JSON con `fetch` e genera le schede degli eventi, mostrando il nome della sede. La pagina mostra anche messaggi durante il caricamento, quando non ci sono eventi o se i dati non si caricano.
+- Hai aggiunto in `info.html` una sezione meteo che richiede a Open-Meteo temperatura, vento e ora del dato. Include i collegamenti alla fonte e alla licenza e chiarisce che si tratta del meteo attuale, non della previsione per il festival.
+- Hai verificato che la pagina si visualizza correttamente con **Live Server** in Visual Studio Code. Aprire direttamente un file con un indirizzo `file:///` non è sufficiente per caricare i JSON con `fetch`.
+- Hai pubblicato il sito tramite GitHub Pages. Per vedere gli aggiornamenti online, devi controllare che il commit sia stato inviato al repository e che la pubblicazione sia terminata in **Actions**. Se la configurazione Pages è già attiva, non serve rifarla; verifica che pubblichi dal branch e dalla cartella in cui hai caricato i file.
