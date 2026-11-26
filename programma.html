@@ -44,7 +44,9 @@
       <p>Segnale · Progetto didattico · Festival immaginario</p>
     </div>
   </footer>
-
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+  
   <script>
     const eventGrid = document.getElementById("event-grid");
 
@@ -108,25 +110,32 @@
       scheda.append(corpo);
       return scheda;
     }
-
+    
     async function caricaEventi() {
+      const urlEventi = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQK3Vm5z6aah5oFU_KUkkUGdjQs11Nxc1OATcDzpIl9qPv5nhspFE5DkJbqgqsr1KBi0soF8rqgSI67/pub?gid=1610638787&single=true&output=csv";
+      const urlSedi = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQK3Vm5z6aah5oFU_KUkkUGdjQs11Nxc1OATcDzpIl9qPv5nhspFE5DkJbqgqsr1KBi0soF8rqgSI67/pub?gid=0&single=true&output=csv";
+
+      function leggiCSV(url) {
+        return new Promise((resolve, reject) => {
+          Papa.parse(url, {
+            download: true,
+            header: true,
+            transformHeader: (intestazione) => intestazione.trim().toLowerCase(),
+            skipEmptyLines: true,
+            complete: (risultato) => resolve(risultato.data),
+            error: reject
+          });
+        });
+      }
+
       try {
-        const [rispostaEventi, rispostaSedi] = await Promise.all([
-          fetch("dati/eventi.json"),
-          fetch("dati/sedi.json")
-        ]);
-
-        if (!rispostaEventi.ok || !rispostaSedi.ok) {
-          throw new Error("Non è stato possibile leggere uno o più file JSON.");
-        }
-
         const [eventi, sedi] = await Promise.all([
-          rispostaEventi.json(),
-          rispostaSedi.json()
+          leggiCSV(urlEventi),
+          leggiCSV(urlSedi)
         ]);
 
         if (!Array.isArray(eventi) || !Array.isArray(sedi)) {
-          throw new Error("Il contenuto dei file JSON non è nel formato previsto.");
+          throw new Error("Il contenuto dei file CSV non è nel formato previsto.");
         }
 
         if (eventi.length === 0) {

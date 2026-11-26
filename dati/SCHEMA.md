@@ -29,3 +29,11 @@ erDiagram
         STRING immagine_alt
         INT sede_id FK
     }
+
+    ## Fonte e aggiornamento dei dati
+
+    Gli eventi e le sedi del sito sono letti dalle schede `eventi` e `sedi` di un foglio Google pubblicato sul web in formato CSV. Per aggiornare questi dati si modifica il foglio Google; non occorre cambiare i file JSON nella repository né fare un commit.
+
+    I file `eventi.json` e `sedi.json` nella cartella `dati/` restano copie di riferimento: il Programma non li legge.
+
+    Il foglio pubblicato è leggibile da chiunque abbia il relativo indirizzo. Inserire soltanto dati pubblici, adatti a comparire su un cartellone.
