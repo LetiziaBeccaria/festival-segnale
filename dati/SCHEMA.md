@@ -1,39 +1,54 @@
-1. Entità: Evento e Sede.
-2. Campi di ciascuna entità, con tipo ed esempio: sono quelli dei due JSON che hai completato.
-3. Chiave primaria di ciascuna entità: `id` numerico, univoco nell’entità e stabile.
-4. Relazione: una sede può ospitare più eventi; ogni evento si svolge in una sede. `Evento.sede_id` fa riferimento a `Sede.id`.
-5. Quantità: sei eventi e tre sedi.
-6. Chi aggiorna i dati e come: modifica dei file nella repository e pubblicazione.
-7. Che cosa mostra la pagina.
-
 # Schema dei dati
+
+Il sito legge le sedi e gli eventi da Supabase. La pagina `info.html` mostra le sedi; `programma.html` mostra gli eventi.
+
+## Tabelle
 
 ```mermaid
 erDiagram
-    SEDE ||--o{ EVENTO : ospita
+    SEDI ||--o{ EVENTI : ospita
 
-    SEDE {s
-        INT id PK
-        STRING nome
-        STRING indirizzo
+    SEDI {
+        INT8 id PK
+        TEXT nome
+        TEXT indirizzo
+        TEXT luogo
+        TEXT immagine
+        TEXT immagine_alt
+        FLOAT8 latitudine
+        FLOAT8 longitudine
     }
 
-    EVENTO {
-        INT id PK
-        STRING titolo
-        DATE data
-        TIME orario
-        STRING categoria
-        STRING descrizione
-        STRING immagine
-        STRING immagine_alt
-        INT sede_id FK
+    EVENTI {
+        INT8 id PK
+        TEXT titolo
+        TEXT data
+        TEXT orario
+        TEXT categoria
+        TEXT descrizione
+        TEXT immagine
+        TEXT immagine_alt
+        INT8 sede_id FK
     }
+```
 
-    ## Fonte e aggiornamento dei dati
+`EVENTI.sede_id` fa riferimento a `SEDI.id`. Una sede può ospitare più eventi; ogni evento è associato a una sede.
 
-    Gli eventi e le sedi del sito sono letti dalle schede `eventi` e `sedi` di un foglio Google pubblicato sul web in formato CSV. Per aggiornare questi dati si modifica il foglio Google; non occorre cambiare i file JSON nella repository né fare un commit.
+## Esempi di formato
 
-    I file `eventi.json` e `sedi.json` nella cartella `dati/` restano copie di riferimento: il Programma non li legge.
+- `id`: numero intero univoco e stabile, per esempio `1`.
+- `nome`, `titolo`, `indirizzo`, `luogo`, `categoria`, `descrizione`: testo.
+- `data`: testo, per esempio nel formato `12 giugno`.
+- `orario`: testo, per esempio `10:30`.
+- `immagine` e `immagine_alt`: testo; il primo contiene il percorso dell’immagine, il secondo una descrizione dell’immagine.
+- `latitudine` e `longitudine`: numeri decimali.
 
-    Il foglio pubblicato è leggibile da chiunque abbia il relativo indirizzo. Inserire soltanto dati pubblici, adatti a comparire su un cartellone.
+## Quantità dei dati
+
+Il database contiene sei eventi e tre sedi.
+
+## Accesso e aggiornamento
+
+Le tabelle `sedi` ed `eventi` hanno la Row Level Security (RLS) attiva. Gli utenti possono leggere i dati (`SELECT`); non possono modificarli tramite il sito.
+
+Per cambiare i dati, una persona autorizzata aggiorna le righe nelle tabelle Supabase. Il sito legge i dati aggiornati direttamente da Supabase.

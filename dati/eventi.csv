@@ -1,0 +1,7 @@
+id,titolo,data,orario,categoria,descrizione,immagine,immagine_alt,sede_id
+1,Lettere in movimento,2026-06-12,10:00,Incontro,"Come cambia un messaggio quando cambiano le lettere? Un incontro su tipografia, ritmo e comunicazione visiva.",assets/lettere-in-movimento.jpg,Immagine con libri su un tavolo sovrapposti e una ciotola sopra essi,1
+2,Materia seconda,2026-06-12,14:00,Laboratorio,Un laboratorio per osservare materiali di recupero e immaginare nuovi utilizzi attraverso piccoli esperimenti.,assets/materia-seconda.jpg,Campioni di materiali sovrapposti su un tavolo.,2
+3,La città in un manifesto,2026-06-12,17:00,Mostra,"Una raccolta di manifesti immaginari racconta quartieri, incontri e abitudini della città attraverso forme e colori.",assets/citta-manifesto.jpg,Edificio storico di una città.,3
+4,Oggetti in dialogo,2026-06-13,10:00,Incontro,"Designer e artigiani discutono come nascono gli oggetti quotidiani, tra funzione, cura dei dettagli e possibilità di riparazione.",assets/oggetti-dialogo.jpg,Forme geometriche di materiali diversi disposte nello spazio.,1
+5,Mappe da abitare,2026-06-13,14:00,Laboratorio,"Disegniamo una mappa fatta di percorsi, punti di incontro e luoghi da riscoprire, partendo dall'esperienza di chi li attraversa.",assets/mappe-abitare.jpg,Mappa beige che rappresenta dislivelli.,2
+6,Progettare insieme,2026-06-13,17:00,Mostra,Una selezione di progetti collettivi mostra come idee diverse possano diventare un risultato condiviso.,assets/progettare-insieme.jpg,Mani che organizzano oggetti diversi disposti su un tavolo.,3

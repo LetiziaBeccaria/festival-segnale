@@ -45,120 +45,111 @@
     </div>
   </footer>
   
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
   
   <script>
-    const eventGrid = document.getElementById("event-grid");
+  const eventGrid = document.getElementById("event-grid");
 
-    function mostraMessaggio(testo) {
-      const messaggio = document.createElement("p");
-      messaggio.className = "reading-text";
-      messaggio.textContent = testo;
-      eventGrid.replaceChildren(messaggio);
-    }
+  const SUPABASE_URL = "https://zqzvdtfrahhedbhiokua.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_kI7V2SuJeY3EZiNE_uyf3g_1UkBB22H";
 
-    function formattaData(data) {
-      const [anno, mese, giorno] = data.split("-").map(Number);
-      const dataLocale = new Date(anno, mese - 1, giorno);
+  const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-      return new Intl.DateTimeFormat("it-IT", {
-        weekday: "long",
-        day: "numeric",
-        month: "long"
-      }).format(dataLocale);
-    }
+  function mostraMessaggio(testo) {
+    const messaggio = document.createElement("p");
+    messaggio.className = "reading-text";
+    messaggio.textContent = testo;
+    eventGrid.replaceChildren(messaggio);
+  }
 
-    function creaScheda(evento, sediPerId) {
-      const scheda = document.createElement("article");
-      scheda.className = "event-card";
+  function formattaData(data) {
+    const [anno, mese, giorno] = data.split("-").map(Number);
+    const dataLocale = new Date(anno, mese - 1, giorno);
 
-      const immagine = document.createElement("img");
-      immagine.src = evento.immagine;
-      immagine.alt = evento.immagine_alt;
-      immagine.width = 900;
-      immagine.height = 600;
-      scheda.append(immagine);
+    return new Intl.DateTimeFormat("it-IT", {
+      weekday: "long",
+      day: "numeric",
+      month: "long"
+    }).format(dataLocale);
+  }
 
-      const corpo = document.createElement("div");
-      corpo.className = "event-body";
+  function creaScheda(evento, sediPerId) {
+    const scheda = document.createElement("article");
+    scheda.className = "event-card";
 
-      const metadati = document.createElement("p");
-      metadati.className = "event-meta";
-      metadati.textContent =
-        `${formattaData(evento.data)} · ${evento.orario} · ${evento.categoria}`;
-      corpo.append(metadati);
+    const immagine = document.createElement("img");
+    immagine.src = evento.immagine;
+    immagine.alt = evento.immagine_alt;
+    immagine.width = 900;
+    immagine.height = 600;
+    scheda.append(immagine);
 
-      const titolo = document.createElement("h3");
-      titolo.textContent = evento.titolo;
-      corpo.append(titolo);
+    const corpo = document.createElement("div");
+    corpo.className = "event-body";
 
-      const descrizione = document.createElement("p");
-      descrizione.textContent = evento.descrizione;
-      corpo.append(descrizione);
+    const metadati = document.createElement("p");
+    metadati.className = "event-meta";
+    metadati.textContent =
+      `${formattaData(evento.data)} · ${evento.orario} · ${evento.categoria}`;
+    corpo.append(metadati);
 
-      const sede = document.createElement("p");
-      sede.className = "event-place";
+    const titolo = document.createElement("h3");
+    titolo.textContent = evento.titolo;
+    corpo.append(titolo);
 
-      const etichettaSede = document.createElement("strong");
-      etichettaSede.textContent = "Sede:";
-      sede.append(etichettaSede);
+    const descrizione = document.createElement("p");
+    descrizione.textContent = evento.descrizione;
+    corpo.append(descrizione);
 
-      const nomeSede = sediPerId.get(evento.sede_id) || "Sede da definire";
-      sede.append(document.createTextNode(` ${nomeSede}`));
-      corpo.append(sede);
+    const sede = document.createElement("p");
+    sede.className = "event-place";
 
-      scheda.append(corpo);
-      return scheda;
-    }
-    
-    async function caricaEventi() {
-      const urlEventi = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQK3Vm5z6aah5oFU_KUkkUGdjQs11Nxc1OATcDzpIl9qPv5nhspFE5DkJbqgqsr1KBi0soF8rqgSI67/pub?gid=1610638787&single=true&output=csv";
-      const urlSedi = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQK3Vm5z6aah5oFU_KUkkUGdjQs11Nxc1OATcDzpIl9qPv5nhspFE5DkJbqgqsr1KBi0soF8rqgSI67/pub?gid=0&single=true&output=csv";
+    const etichettaSede = document.createElement("strong");
+    etichettaSede.textContent = "Sede:";
+    sede.append(etichettaSede);
 
-      function leggiCSV(url) {
-        return new Promise((resolve, reject) => {
-          Papa.parse(url, {
-            download: true,
-            header: true,
-            transformHeader: (intestazione) => intestazione.trim().toLowerCase(),
-            skipEmptyLines: true,
-            complete: (risultato) => resolve(risultato.data),
-            error: reject
-          });
-        });
+    const nomeSede = sediPerId.get(Number(evento.sede_id)) || "Sede da definire";
+    sede.append(document.createTextNode(` ${nomeSede}`));
+    corpo.append(sede);
+
+    scheda.append(corpo);
+    return scheda;
+  }
+
+  async function caricaEventi() {
+    try {
+      const [risultatoEventi, risultatoSedi] = await Promise.all([
+        client.from("eventi").select("*").order("data").order("orario"),
+        client.from("sedi").select("id, nome")
+      ]);
+
+      if (risultatoEventi.error) throw risultatoEventi.error;
+      if (risultatoSedi.error) throw risultatoSedi.error;
+
+      const eventi = risultatoEventi.data;
+      const sedi = risultatoSedi.data;
+
+      if (!eventi || eventi.length === 0) {
+        mostraMessaggio("Al momento non ci sono appuntamenti in programma.");
+        return;
       }
 
-      try {
-        const [eventi, sedi] = await Promise.all([
-          leggiCSV(urlEventi),
-          leggiCSV(urlSedi)
-        ]);
+      const sediPerId = new Map(
+        sedi.map((sede) => [Number(sede.id), sede.nome])
+      );
 
-        if (!Array.isArray(eventi) || !Array.isArray(sedi)) {
-          throw new Error("Il contenuto dei file CSV non è nel formato previsto.");
-        }
-
-        if (eventi.length === 0) {
-          mostraMessaggio("Al momento non ci sono appuntamenti in programma.");
-          return;
-        }
-
-        const sediPerId = new Map(
-          sedi.map((sede) => [sede.id, sede.nome.trim()])
-        );
-
-        eventGrid.replaceChildren(
-          ...eventi.map((evento) => creaScheda(evento, sediPerId))
-        );
-      } catch (errore) {
-        mostraMessaggio(
-          "Non è stato possibile caricare gli appuntamenti. Riprova più tardi."
-        );
-        console.error(errore);
-      }
+      eventGrid.replaceChildren(
+        ...eventi.map((evento) => creaScheda(evento, sediPerId))
+      );
+    } catch (errore) {
+      mostraMessaggio(
+        "Non è stato possibile caricare gli appuntamenti. Riprova più tardi."
+      );
+      console.error(errore);
     }
+  }
 
-    caricaEventi();
-  </script>
+  caricaEventi();
+</script>
 </body>
 </html>
