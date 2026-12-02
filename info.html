@@ -67,11 +67,6 @@
       Visualizza la mappa a schermo intero
     </a>
   </p>
-
-  <ul class="venues" id="schede-sedi">
-     <li class="reading-text">Caricamento delle sedi…</li>
-  </ul>
-
 </section>
 
 <section class="content-section" aria-labelledby="titolo-meteo">
@@ -112,7 +107,6 @@
   async function caricaSedi() {
     const stato = document.getElementById("stato-galleria");
     const galleria = document.getElementById("galleria-sedi");
-    const elenco = document.getElementById("schede-sedi");
     const contenitoreGalleria = document.getElementById("contenitore-galleria");
 
     const [risultatoSedi, risultatoEventi] = await Promise.all([
@@ -129,7 +123,6 @@
     if (risultatoSedi.error || risultatoEventi.error) {
       console.error(risultatoSedi.error || risultatoEventi.error);
       stato.textContent = "Non è stato possibile caricare le sedi.";
-      elenco.replaceChildren();
       return;
     }
 
@@ -137,7 +130,6 @@
     const eventi = risultatoEventi.data;
 
     galleria.replaceChildren();
-    elenco.replaceChildren();
 
     if (sedi.length === 0) {
       stato.textContent = "Nessuna sede disponibile.";
@@ -145,39 +137,27 @@
     }
 
     sedi.forEach((sede) => {
+      const slide = document.createElement("div");
+      slide.className = "swiper-slide venue-card";
+
+      if (sede.immagine) {
+        const immagine = document.createElement("img");
+        immagine.src = sede.immagine;
+        immagine.alt = sede.immagine_alt || sede.nome || "Foto della sede";
+        slide.appendChild(immagine);
+      }
+
+      const nome = document.createElement("h3");
+      nome.textContent = sede.nome;
+      slide.appendChild(nome);
+
       const indirizzoCompleto = [sede.indirizzo, sede.luogo]
         .filter(Boolean)
         .join(", ");
 
-      // Foto e didascalia nella galleria
-      const slide = document.createElement("div");
-      slide.className = "swiper-slide";
-
-      const immagine = document.createElement("img");
-      immagine.src = sede.immagine;
-      immagine.alt = sede.immagine_alt || sede.nome || "Foto della sede";
-      slide.appendChild(immagine);
-
-      const didascalia = document.createElement("p");
-      didascalia.textContent = indirizzoCompleto;
-      slide.appendChild(didascalia);
-
-      galleria.appendChild(slide);
-
-      // Scheda della sede
-      const scheda = document.createElement("li");
-
-      const nome = document.createElement("h3");
-      nome.textContent = sede.nome;
-      scheda.appendChild(nome);
-
-      const luogo = document.createElement("p");
-      luogo.textContent = sede.luogo || "";
-      scheda.appendChild(luogo);
-
       const indirizzo = document.createElement("p");
-      indirizzo.textContent = sede.indirizzo || "";
-      scheda.appendChild(indirizzo);
+      indirizzo.textContent = indirizzoCompleto;
+      slide.appendChild(indirizzo);
 
       const indicazioni = document.createElement("a");
       indicazioni.href =
@@ -186,34 +166,34 @@
       indicazioni.textContent = "Indicazioni";
       indicazioni.target = "_blank";
       indicazioni.rel = "noopener noreferrer";
-      scheda.appendChild(indicazioni);
+      slide.appendChild(indicazioni);
 
       const titoloEventi = document.createElement("h4");
       titoloEventi.textContent = "Eventi in questa sede";
-      scheda.appendChild(titoloEventi);
+      slide.appendChild(titoloEventi);
 
       const eventiDellaSede = eventi.filter(
-        (evento) => evento.sede_id === sede.id
+        (evento) => String(evento.sede_id) === String(sede.id)
       );
 
       if (eventiDellaSede.length === 0) {
-        const nessunEvento = document.createElement("p");
-        nessunEvento.textContent = "Questa sede non ospita eventi.";
-        scheda.appendChild(nessunEvento);
+        const messaggio = document.createElement("p");
+        messaggio.textContent = "Nessun evento in programma.";
+        slide.appendChild(messaggio);
       } else {
         const listaEventi = document.createElement("ul");
 
         eventiDellaSede.forEach((evento) => {
-          const voceEvento = document.createElement("li");
-          voceEvento.textContent =
+          const voce = document.createElement("li");
+          voce.textContent =
             `${evento.titolo} — ${evento.data}, ${evento.orario}`;
-          listaEventi.appendChild(voceEvento);
+          listaEventi.appendChild(voce);
         });
 
-        scheda.appendChild(listaEventi);
+        slide.appendChild(listaEventi);
       }
 
-      elenco.appendChild(scheda);
+      galleria.appendChild(slide);
     });
 
     stato.remove();
